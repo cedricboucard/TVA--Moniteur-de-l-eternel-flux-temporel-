@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TVA — Moniteur de l'Éternel Flux Temporel</title>
+  <meta name="description" content="Moniteur rétro-futuriste années 70 de la Time Variance Authority simulant l'Éternel Flux Temporel, les événements Nexus et les charges de reset sur Canvas HTML5." />
+  <meta property="og:title" content="TVA — Moniteur de l'Éternel Flux Temporel" />
+  <meta property="og:description" content="Moniteur rétro-futuriste années 70 de la Time Variance Authority simulant l'Éternel Flux Temporel, les événements Nexus et les charges de reset sur Canvas HTML5." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #0a0602;
+      --bg-panel: #110903;
+      --bg-surface: #180d04;
+      --amber: #FF9900;
+      --amber-bright: #FFCC33;
+      --amber-core: #FFF2B8;
+      --amber-muted: #B86E00;
+      --amber-border: rgba(255, 153, 0, 0.34);
+      --amber-border-strong: rgba(255, 153, 0, 0.72);
+      --amber-glow: rgba(255, 153, 0, 0.45);
+      --red-alert: #FF2A00;
+      --red-bright: #FF5E3A;
+      --red-glow: rgba(255, 42, 0, 0.55);
+      --violet-reset: #C77DFF;
+      --violet-deep: #7B2CBF;
+      --font-display: 'VT323', monospace;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-void);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* =====================================================================
+       CRT OVERLAY SYSTEM (Non-blocking pointer-events: none)
+       ===================================================================== */
+    .crt-scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.28) 2px,
+          rgba(0, 0, 0, 0.28) 4px
+        );
+    }
+
+    .crt-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1001;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(255, 153, 0, 0.025) 0%,
+        rgba(10, 6, 2, 0.06) 56%,
+        rgba(4, 2, 0, 0.58) 84%,
+        rgba(0, 0, 0, 0.92) 100%
+      );
+      box-shadow: inset 0 0 90px rgba(255, 120, 0, 0.08);
+      transition: box-shadow 220ms ease;
+    }
+
+    body.nexus-critical .crt-vignette {
+      box-shadow: inset 0 0 110px rgba(255, 42, 0, 0.28);
+    }
+
+    body.reset-flash .crt-vignette {
+      box-shadow: inset 0 0 120px rgba(199, 125, 255, 0.32);
+    }
+
+    .crt-sweep {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: -18%;
+      height: 18%;
+      z-index: 999;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(255, 180, 50, 0.035) 50%,
+        transparent 100%
+      );
+      animation: crt-roll 9s linear infinite;
+    }
+
+    @keyframes crt-roll {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(680%); }
+    }
+
+    /* =====================================================================
+       CONSOLE SHELL LAYOUT
+       ===================================================================== */
+    .tva-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100dvh;
+      background: var(--bg-void);
+      border: 1px solid var(--amber-border);
+      box-shadow: inset 0 0 28px rgba(255, 153, 0, 0.07);
+    }
+
+    /* =====================================================================
+       TOP HEADER BAR
+       ===================================================================== */
+    .tva-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 22px;
+      background: linear-gradient(180deg, #160c04 0%, #0e0702 100%);
+      border-bottom: 1px solid var(--amber-border);
+      box-shadow: 0 2px 18px rgba(255, 153, 0, 0.08);
+      z-index: 10;
+    }
+
+    .tva-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .tva-seal {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(255, 153, 0, 0.6));
+    }
+
+    .tva-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.3vw, 2.15rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: var(--amber-bright);
+      text-shadow:
+        0 0 8px rgba(255, 153, 0, 0.72),
+        0 0 18px rgba(255, 153, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tva-meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+    }
+
+    .meta-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      color: var(--amber-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .meta-value {
+      font-variant-numeric: tabular-nums;
+      color: var(--amber-bright);
+      text-shadow: 0 0 6px rgba(255, 153, 0, 0.5);
+    }
+
+    .meta-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--amber-border);
+      flex-shrink: 0;
+    }
+
+    .status-readout {
+      min-width: 146px;
+      text-align: right;
+    }
+
+    .status-value {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-value.is-stable {
+      color: var(--amber-bright);
+      text-shadow: 0 0 8px rgba(255, 204, 51, 0.65);
+    }
+
+    .status-value.is-warning {
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(255, 153, 0, 0.85);
+    }
+
+    .status-value.is-critical {
+      color: var(--red-alert);
+      text-shadow:
+        0 0 8px rgba(255, 42, 0, 0.9),
+        0 0 18px rgba(255, 42, 0, 0.45);
+      animation: alert-blink 0.65s steps(2, start) infinite;
+    }
+
+    .status-value.is-reset {
+      color: var(--violet-reset);
+      text-shadow: 0 0 12px rgba(199, 125, 255, 0.85);
+    }
+
+    @keyframes alert-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.32; }
+    }
+
+    .btn-audio {
+      appearance: none;
+      background: rgba(255, 153, 0, 0.06);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.07em;
+      padding: 8px 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 0 5px rgba(255, 153, 0, 0.45);
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .btn-audio:hover {
+      background: rgba(255, 153, 0, 0.16);
+      border-color: var(--amber);
+      color: var(--amber-bright);
+      box-shadow: 0 0 12px rgba(255, 153, 0, 0.25);
+    }
+
+    .btn-audio[aria-pressed="true"] {
+      background: rgba(255, 153, 0, 0.2);
+      border-color: var(--amber-bright);
+      color: var(--amber-bright);
+      box-shadow: 0 0 14px rgba(255, 153, 0, 0.32);
+    }
+
+    .btn-audio:focus-visible,
+    .tva-btn:focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    /* =====================================================================
+       CENTRAL CANVAS STAGE
+       ===================================================================== */
+    .tva-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 220px;
+      width: 100%;
+      background: var(--bg-void);
+      overflow: hidden;
+    }
+
+    #timelineCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .screensaver-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      pointer-events: none;
+      padding: 8px 18px;
+      background: rgba(10, 6, 2, 0.86);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-bright);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-shadow: 0 0 8px rgba(255, 153, 0, 0.55);
+      opacity: 0;
+      transition: opacity 420ms ease;
+      white-space: nowrap;
+    }
+
+    .screensaver-hint.is-visible {
+      opacity: 1;
+    }
+
+    /* =====================================================================
+       BOTTOM TELEMETRY & CONTROLS PANEL
+       ===================================================================== */
+    .tva-console {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: minmax(270px, 1.05fr) minmax(320px, 1.45fr) minmax(300px, 1.1fr);
+      min-height: 204px;
+      max-height: 236px;
+      background: linear-gradient(180deg, #130a03 0%, #0b0602 100%);
+      border-top: 1px solid var(--amber-border);
+      box-shadow: 0 -2px 18px rgba(255, 153, 0, 0.08);
+      z-index: 10;
+    }
+
+    .console-col {
+      display: flex;
+      flex-direction: column;
+      padding: 14px 20px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .console-col + .console-col {
+      border-left: 1px solid var(--amber-border);
+    }
+
+    .col-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 153, 0, 0.2);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      color: var(--amber-muted);
+      white-space: nowrap;
+    }
+
+    .col-heading-accent {
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* --- Telemetry Column --- */
+    .telemetry-list {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      flex: 1;
+    }
+
+    .metric-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .metric-name {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+
+    .metric-readout {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-num {
+      font-family: var(--font-display);
+      font-size: 1.72rem;
+      line-height: 0.9;
+      color: var(--amber-bright);
+      text-shadow: 0 0 8px rgba(255, 153, 0, 0.65);
+    }
+
+    .metric-num.is-alert {
+      color: var(--red-alert);
+      text-shadow: 0 0 10px rgba(255, 42, 0, 0.85);
+    }
+
+    .metric-unit {
+      font-size: 0.74rem;
+      color: var(--amber-muted);
+    }
+
+    .metric-sub {
+      font-size: 0.72rem;
+      color: var(--amber-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      height: 8px;
+    }
+
+    .seg-cell {
+      background: rgba(255, 153, 0, 0.12);
+      border: 1px solid rgba(255, 153, 0, 0.18);
+      transition: background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .seg-cell.on-amber {
+      background: var(--amber);
+      border-color: var(--amber-bright);
+      box-shadow: 0 0 6px rgba(255, 153, 0, 0.55);
+    }
+
+    .seg-cell.on-bright {
+      background: var(--amber-bright);
+      border-color: var(--amber-core);
+      box-shadow: 0 0 7px rgba(255, 204, 51, 0.7);
+    }
+
+    .seg-cell.on-red {
+      background: var(--red-alert);
+      border-color: var(--red-bright);
+      box-shadow: 0 0 8px rgba(255, 42, 0, 0.8);
+    }
+
+    /* --- Event Log Column --- */
+    .log-stream {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 6px;
+      font-size: 0.78rem;
+      line-height: 1.38;
+      font-variant-numeric: tabular-nums;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 153, 0, 0.45) rgba(255, 153, 0, 0.06);
+    }
+
+    .log-stream::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .log-stream::-webkit-scrollbar-track {
+      background: rgba(255, 153, 0, 0.06);
+    }
+
+    .log-stream::-webkit-scrollbar-thumb {
+      background: rgba(255, 153, 0, 0.42);
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      color: var(--amber);
+      text-shadow: 0 0 4px rgba(255, 153, 0, 0.35);
+    }
+
+    .log-time {
+      color: var(--amber-muted);
+      flex-shrink: 0;
+    }
+
+    .log-entry.level-warn {
+      color: var(--amber-bright);
+      text-shadow: 0 0 6px rgba(255, 204, 51, 0.45);
+    }
+
+    .log-entry.level-critical {
+      color: var(--red-bright);
+      text-shadow: 0 0 8px rgba(255, 42, 0, 0.7);
+    }
+
+    .log-entry.level-critical .log-time {
+      color: var(--red-alert);
+    }
+
+    .log-entry.level-reset {
+      color: var(--violet-reset);
+      text-shadow: 0 0 8px rgba(199, 125, 255, 0.65);
+    }
+
+    .log-entry.level-reset .log-time {
+      color: #a96de0;
+    }
+
+    /* --- Controls Column --- */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .tva-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      min-height: 42px;
+      background: rgba(255, 153, 0, 0.06);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-bright);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      text-align: left;
+      text-shadow: 0 0 6px rgba(255, 153, 0, 0.45);
+      box-shadow: inset 0 0 12px rgba(255, 153, 0, 0.05);
+      transition:
+        background-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+        box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+        transform 100ms ease,
+        color 140ms ease;
+    }
+
+    .tva-btn-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tva-btn-key {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      color: var(--amber-muted);
+      border: 1px solid rgba(255, 153, 0, 0.28);
+      padding: 2px 6px;
+      line-height: 1.1;
+    }
+
+    .tva-btn:hover {
+      background: rgba(255, 153, 0, 0.16);
+      border-color: var(--amber-bright);
+      box-shadow:
+        0 0 14px rgba(255, 153, 0, 0.25),
+        inset 0 0 14px rgba(255, 153, 0, 0.12);
+    }
+
+    .tva-btn:active {
+      transform: translateY(1px);
+    }
+
+    .tva-btn.btn-nexus {
+      border-color: rgba(255, 42, 0, 0.5);
+      color: #ff9c7a;
+      background: rgba(255, 42, 0, 0.08);
+      text-shadow: 0 0 7px rgba(255, 42, 0, 0.55);
+    }
+
+    .tva-btn.btn-nexus .tva-btn-key {
+      color: rgba(255, 94, 58, 0.85);
+      border-color: rgba(255, 42, 0, 0.4);
+    }
+
+    .tva-btn.btn-nexus:hover {
+      background: rgba(255, 42, 0, 0.2);
+      border-color: var(--red-alert);
+      color: #ffd5c8;
+      box-shadow:
+        0 0 16px rgba(255, 42, 0, 0.35),
+        inset 0 0 14px rgba(255, 42, 0, 0.18);
+    }
+
+    .tva-btn.btn-reset {
+      border-color: rgba(199, 125, 255, 0.45);
+      color: #f4d3ff;
+      background: rgba(123, 44, 191, 0.12);
+      text-shadow: 0 0 7px rgba(199, 125, 255, 0.55);
+    }
+
+    .tva-btn.btn-reset .tva-btn-key {
+      color: rgba(199, 125, 255, 0.85);
+      border-color: rgba(199, 125, 255, 0.38);
+    }
+
+    .tva-btn.btn-reset:hover {
+      background: rgba(157, 78, 221, 0.24);
+      border-color: var(--violet-reset);
+      color: #ffffff;
+      box-shadow:
+        0 0 18px rgba(199, 125, 255, 0.35),
+        inset 0 0 16px rgba(255, 153, 0, 0.14);
+    }
+
+    /* =====================================================================
+       SCREENSAVER MODE (FULLSCREEN CANVAS ONLY)
+       ===================================================================== */
+    body.screensaver-mode .tva-header,
+    body.screensaver-mode .tva-console {
+      display: none;
+    }
+
+    body.screensaver-mode .tva-shell {
+      border: none;
+    }
+
+    body.screensaver-mode #timelineCanvas {
+      cursor: pointer;
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .tva-header {
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        gap: 10px;
+      }
+
+      .tva-meta-strip {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .tva-console {
+        grid-template-columns: 1fr 1fr;
+        max-height: none;
+      }
+
+      .console-col:nth-child(3) {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid var(--amber-border);
+      }
+
+      .controls-stack {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .controls-stack .tva-btn {
+        flex: 1 1 240px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      html, body {
+        overflow-y: auto;
+      }
+
+      .tva-shell {
+        min-height: 100dvh;
+        height: auto;
+      }
+
+      .tva-stage {
+        min-height: 52vh;
+      }
+
+      body.screensaver-mode .tva-shell {
+        height: 100dvh;
+      }
+
+      body.screensaver-mode .tva-stage {
+        min-height: 100dvh;
+      }
+
+      .tva-console {
+        grid-template-columns: 1fr;
+      }
+
+      .console-col + .console-col {
+        border-left: none;
+        border-top: 1px solid var(--amber-border);
+      }
+
+      .log-stream {
+        max-height: 140px;
+      }
+
+      .meta-divider {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crt-sweep {
+        animation: none;
+        display: none;
+      }
+      .status-value.is-critical {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- CRT Screen Overlays (non-interactive) -->
+  <div class="crt-sweep" aria-hidden="true"></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+  <div class="crt-vignette" aria-hidden="true"></div>
+
+  <!-- Screensaver Exit Hint -->
+  <div id="screensaverHint" class="screensaver-hint" role="status" aria-live="polite">
+    MODE ÉCRAN DE VEILLE — APPUYEZ SUR ÉCHAP OU CLIQUEZ POUR RESTAURER L'INTERFACE
+  </div>
+
+  <!-- Main TVA Monitor Shell -->
+  <div class="tva-shell" id="tvaShell">
+    <!-- HEADER -->
+    <header class="tva-header">
+      <div class="tva-brand">
+        <svg class="tva-seal" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#FF9900" stroke-width="2" />
+          <circle cx="24" cy="24" r="15" stroke="#FF9900" stroke-width="1" stroke-dasharray="3 3" opacity="0.7" />
+          <path d="M5 24H43" stroke="#FFCC33" stroke-width="2.2" />
+          <path d="M16 24C21 24 24 15 32 13" stroke="#FF9900" stroke-width="1.6" />
+          <path d="M20 24C25 24 28 33 35 35" stroke="#FF9900" stroke-width="1.6" />
+          <circle cx="24" cy="24" r="3" fill="#FFCC33" />
+        </svg>
+        <h1 class="tva-title">TVA // MONITEUR DE L'ÉTERNEL FLUX TEMPOREL</h1>
+      </div>
+
+      <div class="tva-meta-strip">
+        <div class="meta-cell">
+          <span class="meta-label">UNITÉ DE CONTRÔLE</span>
+          <span class="meta-value">TVA-04 · DIV. TEMPORELLE</span>
+        </div>
+
+        <div class="meta-divider" aria-hidden="true"></div>
+
+        <div class="meta-cell">
+          <span class="meta-label">CHRONOMÈTRE STANDARD</span>
+          <span class="meta-value" id="chronoClock">00:00:00.00</span>
+        </div>
+
+        <div class="meta-divider" aria-hidden="true"></div>
+
+        <div class="meta-cell status-readout">
+          <span class="meta-label">STATUT DU FLUX</span>
+          <span class="status-value is-stable" id="globalStatus">● STABLE</span>
+        </div>
+
+        <div class="meta-divider" aria-hidden="true"></div>
+
+        <button
+          type="button"
+          id="btnAudio"
+          class="btn-audio"
+          aria-pressed="false"
+          title="Activer ou couper les alertes sonores rétro"
+        >
+          [ SON : COUPÉ ]
+        </button>
+      </div>
+    </header>
+
+    <!-- CENTRAL CANVAS ZONE -->
+    <main class="tva-stage" id="tvaStage">
+      <canvas id="timelineCanvas" aria-label="Visualisation en temps réel de l'Éternel Flux Temporel et des branches Nexus"></canvas>
+    </main>
+
+    <!-- BOTTOM PANEL: TELEMETRY, LOGS & CONTROLS -->
+    <footer class="tva-console">
+      <!-- Column 1: Telemetry -->
+      <section class="console-col" aria-label="Télémétrie du flux temporel">
+        <div class="col-heading">
+          <span>TÉLÉMÉTRIE TEMPORELLE</span>
+          <span class="col-heading-accent" id="telemetryFps">60 HZ · SYNCHRO</span>
+        </div>
+
+        <div class="telemetry-list">
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-name">BRANCHES ACTIVES</span>
+              <span class="metric-readout">
+                <span class="metric-num" id="metricBranches">00</span>
+                <span class="metric-unit" id="metricBranchesSub">NOMINAL</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-name">INDICE DE VARIANCE</span>
+              <span class="metric-readout">
+                <span class="metric-num" id="metricVariance">0.0</span>
+                <span class="metric-unit">%</span>
+              </span>
+            </div>
+            <div class="seg-bar" id="barVariance" aria-hidden="true"></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-top">
+              <span class="metric-name">STABILITÉ DU MULTIVERS</span>
+              <span class="metric-readout">
+                <span class="metric-num" id="metricStability">100.0</span>
+                <span class="metric-unit">%</span>
+              </span>
+            </div>
+            <div class="seg-bar" id="barStability" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Auto-scrolling Event Log -->
+      <section class="console-col" aria-label="Journal des événements temporels">
+        <div class="col-heading">
+          <span>JOURNAL D'ÉVÉNEMENTS</span>
+          <span class="col-heading-accent" id="logCounter">000 ENTRÉES</span>
+        </div>
+        <div class="log-stream" id="eventLog" role="log" aria-live="polite"></div>
+      </section>
+
+      <!-- Column 3: Retro Interactive Controls -->
+      <section class="console-col" aria-label="Commandes d'intervention TVA">
+        <div class="col-heading">
+          <span>COMMANDES D'INTERVENTION</span>
+          <span class="col-heading-accent">AUTORISATION NIV. 4</span>
+        </div>
+
+        <div class="controls-stack">
+          <button type="button" id="btnNexus" class="tva-btn btn-nexus">
+            <span class="tva-btn-label">[ DÉCLENCHER ÉVÉNEMENT NEXUS ]</span>
+            <span class="tva-btn-key">N</span>
+          </button>
+
+          <button type="button" id="btnReset" class="tva-btn btn-reset">
+            <span class="tva-btn-label">[ RÉINITIALISER LE FLUX (CHARGE DE RESET) ]</span>
+            <span class="tva-btn-key">R</span>
+          </button>
+
+          <button type="button" id="btnScreensaver" class="tva-btn">
+            <span class="tva-btn-label">[ MODE ÉCRAN DE VEILLE ]</span>
+            <span class="tva-btn-key">V</span>
+          </button>
+        </div>
+      </section>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         DOM REFERENCES
+         =================================================================== */
+      const stageEl = document.getElementById('tvaStage');
+      const canvas = document.getElementById('timelineCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const chronoClockEl = document.getElementById('chronoClock');
+      const globalStatusEl = document.getElementById('globalStatus');
+      const btnAudio = document.getElementById('btnAudio');
+      const btnNexus = document.getElementById('btnNexus');
+      const btnReset = document.getElementById('btnReset');
+      const btnScreensaver = document.getElementById('btnScreensaver');
+      const screensaverHintEl = document.getElementById('screensaverHint');
+
+      const metricBranchesEl = document.getElementById('metricBranches');
+      const metricBranchesSubEl = document.getElementById('metricBranchesSub');
+      const metricVarianceEl = document.getElementById('metricVariance');
+      const metricStabilityEl = document.getElementById('metricStability');
+      const barVarianceEl = document.getElementById('barVariance');
+      const barStabilityEl = document.getElementById('barStability');
+      const eventLogEl = document.getElementById('eventLog');
+      const logCounterEl = document.getElementById('logCounter');
+
+      /* Build 20 retro segmented LED cells for both gauges */
+      const BAR_SEGMENTS = 20;
+      const varianceSegs = [];
+      const stabilitySegs = [];
+      for (let i = 0; i < BAR_SEGMENTS; i++) {
+        const s1 = document.createElement('span');
+        s1.className = 'seg-cell';
+        barVarianceEl.appendChild(s1);
+        varianceSegs.push(s1);
+
+        const s2 = document.createElement('span');
+        s2.className = 'seg-cell';
+        barStabilityEl.appendChild(s2);
+        stabilitySegs.push(s2);
+      }
+
+      /* ===================================================================
+         RETRO WEB AUDIO API SYNTHESIZER (100% Autonomous, Opt-in Toggle)
+         =================================================================== */
+      class TVASynth {
+        constructor() {
+          this.ctx = null;
+          this.enabled = false;
+          this.lastAlertTime = 0;
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.ensureContext();
+            this.playToggleOn();
+          }
+          return this.enabled;
+        }
+
+        playToggleOn() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.07, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
+        playClick() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(1180, now);
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.025);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        }
+
+        playBranchPing() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(790, now + 0.08);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1800, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.14);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        playNexusTrigger() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          // Deep retro alarm sweep
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'square';
+          osc1.frequency.setValueAtTime(190, now);
+          osc1.frequency.exponentialRampToValueAtTime(640, now + 0.22);
+          osc1.frequency.exponentialRampToValueAtTime(420, now + 0.45);
+
+          osc2.frequency.setValueAtTime(95, now);
+          osc2.frequency.exponentialRampToValueAtTime(320, now + 0.22);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1400, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.5);
+          osc2.stop(now + 0.5);
+        }
+
+        playCriticalBeep(nowMs) {
+          if (!this.enabled || !this.ctx) return;
+          if (nowMs - this.lastAlertTime < 1550) return;
+          this.lastAlertTime = nowMs;
+
+          const now = this.ctx.currentTime;
+          // Discrete double klaxon beep (1970s computer alert)
+          [0, 0.16].forEach((offset) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(840, now + offset);
+            osc.frequency.setValueAtTime(620, now + offset + 0.06);
+
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(950, now + offset);
+            filter.Q.setValueAtTime(2.4, now + offset);
+
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.linearRampToValueAtTime(0.055, now + offset + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + 0.11);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.12);
+          });
+        }
+
+        playResetCharge() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          // Harmonic violet-amber discharge sweep
+          const oscMain = this.ctx.createOscillator();
+          const oscSub = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          oscMain.type = 'sine';
+          oscSub.type = 'triangle';
+
+          oscMain.frequency.setValueAtTime(160, now);
+          oscMain.frequency.exponentialRampToValueAtTime(760, now + 0.35);
+          oscMain.frequency.exponentialRampToValueAtTime(240, now + 1.25);
+
+          oscSub.frequency.setValueAtTime(80, now);
+          oscSub.frequency.exponentialRampToValueAtTime(380, now + 0.35);
+          oscSub.frequency.exponentialRampToValueAtTime(120, now + 1.25);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2600, now);
+          filter.frequency.exponentialRampToValueAtTime(420, now + 1.3);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+
+          oscMain.connect(filter);
+          oscSub.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          oscMain.start(now);
+          oscSub.start(now);
+          oscMain.stop(now + 1.38);
+          oscSub.stop(now + 1.38);
+        }
+      }
+
+      const synth = new TVASynth();
+
+      /* ===================================================================
+         EVENT LOGGING ENGINE
+         =================================================================== */
+      let totalLogCount = 0;
+      const MAX_LOG_DOM = 80;
+
+      function formatTimeStamp(date = new Date()) {
+        const hh = String(date.getHours()).padStart(2, '0');
+        const mm = String(date.getMinutes()).padStart(2, '0');
+        const ss = String(date.getSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss}`;
+      }
+
+      function addLog(message, level = 'info') {
+        totalLogCount += 1;
+        logCounterEl.textContent = `${String(totalLogCount).padStart(3, '0')} ENTRÉES`;
+
+        const entry = document.createElement('div');
+        entry.className = `log-entry level-${level}`;
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'log-time';
+        timeSpan.textContent = `[${formatTimeStamp()}]`;
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = message;
+
+        entry.appendChild(timeSpan);
+        entry.appendChild(textSpan);
+        eventLogEl.appendChild(entry);
+
+        while (eventLogEl.children.length > MAX_LOG_DOM) {
+          eventLogEl.removeChild(eventLogEl.firstChild);
+        }
+
+        eventLogEl.scrollTop = eventLogEl.scrollHeight;
+      }
+
+      /* ===================================================================
+         SIMULATION STATE & CONSTANTS
+         =================================================================== */
+      let width = 1200;
+      let height = 520;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const REDLINE_MARGIN_RATIO = 0.165; // Top redline at 16.5%, bottom at 83.5%
+
+      const EPOCH_POOL = [
+        '1549', '1858', '1893', '1947', '1969', '1977', '1985',
+        '1994', '1999', '2012', '2023', '2041', '2050', '2077', '2099'
+      ];
+
+      const LOCATION_POOL = [
+        'MIDGARD-616', 'LAMENTIS-1', 'POMPÉI-79', 'NEW YORK', 'OSHKOSH',
+        'SALINA', 'CHICAGO', 'ASGARD-EST', 'VORMIR', 'XANDAR'
+      ];
+
+      // Sacred Timeline interwoven energetic filaments
+      const timelineFilaments = Array.from({ length: 9 }, (_, idx) => {
+        const isCore = idx >= 6;
+        return {
+          amp: isCore ? 1.4 + (idx - 6) * 0.9 : 4.2 + idx * 1.45,
+          freq1: 0.0045 + idx * 0.0013,
+          freq2: 0.011 + idx * 0.0021,
+          speed1: 1.05 + idx * 0.24,
+          speed2: -0.75 - idx * 0.16,
+          phase: idx * 1.17,
+          width: isCore ? (idx === 8 ? 1.3 : 2.1) : 1.15 + (idx % 3) * 0.45,
+          isCore,
+          alpha: isCore ? (idx === 8 ? 0.95 : 0.78) : 0.32 + (idx % 3) * 0.18
+        };
+      });
+
+      // Ambient drifting chronon particles flowing along the Sacred Timeline
+      const chrononParticles = Array.from({ length: 58 }, () => ({
+        xNorm: Math.random(),
+        yOffset: (Math.random() - 0.5) * 18,
+        speed: 0.032 + Math.random() * 0.068,
+        size: 0.9 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        bright: Math.random() > 0.65
+      }));
+
+      let branches = [];
+      let resetWaves = [];
+      let emberParticles = [];
+      let originFlashes = [];
+      let branchIdSeq = 1;
+      let nextAutoSpawnAt = 1.6; // seconds of simulation time
+      let simTime = 0;
+
+      // Smoothed telemetry readouts
+      let displayVariance = 0.2;
+      let displayStability = 99.8;
+      let lastTelemetryPush = 0;
+      let screensaverActive = false;
+      let hintTimeoutId = null;
+
+      // Interactive pointer crosshair state
+      const pointer = {
+        active: false,
+        x: 0,
+        y: 0,
+        hoveredBranchId: null
+      };
+
+      /* ===================================================================
+         BRANCH GENERATION & ORGANIC CURVE MATH
+         =================================================================== */
+      function randomSector() {
+        return Math.floor(100 + Math.random() * 899);
+      }
+
+      function createBranch(forcedNexus = false) {
+        const sector = randomSector();
+        const epoch = EPOCH_POOL[Math.floor(Math.random() * EPOCH_POOL.length)];
+        const loc = LOCATION_POOL[Math.floor(Math.random() * LOCATION_POOL.length)];
+
+        // Choose balanced origin along timeline, avoiding exact overlap
+        let originX = 0.14 + Math.random() * 0.62;
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const tooClose = branches.some((b) => !b.pruning && Math.abs(b.originX - originX) < 0.075);
+          if (!tooClose) break;
+          originX = 0.12 + Math.random() * 0.64;
+        }
+
+        // Balance up/down branches visually
+        const upCount = branches.filter((b) => !b.pruning && b.dir === -1).length;
+        const downCount = branches.filter((b) => !b.pruning && b.dir === 1).length;
+        let dir = Math.random() < 0.5 ? -1 : 1;
+        if (upCount - downCount >= 2) dir = 1;
+        if (downCount - upCount >= 2) dir = -1;
+
+        const targetReach = forcedNexus
+          ? 1.04 + Math.random() * 0.08
+          : Math.random() < 0.62
+            ? 0.88 + Math.random() * 0.18
+            : 0.48 + Math.random() * 0.34;
+
+        // Pre-seed organic harmonic curve parameters
+        const horizontalSpan = forcedNexus
+          ? 0.18 + Math.random() * 0.11
+          : 0.13 + Math.random() * 0.12;
+
+        // Secondary sub-twigs emerging off this branch
+        const twigCount = forcedNexus ? 3 : 1 + Math.floor(Math.random() * 2);
+        const twigs = Array.from({ length: twigCount }, (_, i) => ({
+          attachT: 0.38 + i * 0.2 + Math.random() * 0.08,
+          lengthRatio: 0.22 + Math.random() * 0.24,
+          angleBias: (i % 2 === 0 ? 1 : -1) * (0.28 + Math.random() * 0.35),
+          wobbleSeed: Math.random() * 10
+        }));
+
+        const branch = {
+          id: branchIdSeq++,
+          sector,
+          epoch,
+          loc,
+          originX,
+          dir,
+          horizontalSpan,
+          progress: 0.02,
+          targetReach,
+          speed: forcedNexus
+            ? 0.165 + Math.random() * 0.045
+            : 0.042 + Math.random() * 0.032,
+          forcedNexus,
+          curvePower: 1.35 + Math.random() * 0.55,
+          wobbleAmp: 0.014 + Math.random() * 0.018,
+          wobbleFreq: 2.4 + Math.random() * 2.2,
+          wobblePhase: Math.random() * Math.PI * 2,
+          twigs,
+          warnedHigh: false,
+          warnedCritical: false,
+          warnedBreach: false,
+          pruning: false,
+          pruneRate: 0,
+          createdAt: simTime,
+          tipX: 0,
+          tipY: 0,
+          highlightUntil: 0
+        };
+
+        branches.push(branch);
+
+        // Origin flare flash on the Sacred Timeline
+        originFlashes.push({
+          xNorm: originX,
+          radius: 4,
+          maxRadius: forcedNexus ? 46 : 26,
+          alpha: 1,
+          color: forcedNexus ? '#FF2A00' : '#FFCC33'
+        });
+
+        if (forcedNexus) {
+          addLog(
+            `ÉVÉNEMENT NEXUS MAJEUR DÉCLENCHÉ - SECTEUR ${sector} (${epoch} · ${loc})`,
+            'critical'
+          );
+          synth.playNexusTrigger();
+        } else {
+          addLog(
+            `VARIANCE DÉTECTÉE - SECTEUR ${sector} (ÉPOQUE ${epoch})`,
+            'info'
+          );
+          synth.playBranchPing();
+        }
+
+        return branch;
+      }
+
+      /**
+       * Evaluates a point along a branch curve for parameter u in [0, progress].
+       */
+      function evalBranchPoint(branch, u, centerY, spanY) {
+        const startX = branch.originX * width;
+        const clampedU = Math.min(u, 1.14);
+        // Smooth organic divergence rightward as time moves forward
+        const dx = Math.pow(clampedU, 0.86) * branch.horizontalSpan * width;
+        const waveX = Math.sin(clampedU * branch.wobbleFreq * Math.PI + branch.wobblePhase + simTime * 1.1)
+          * branch.wobbleAmp * width * clampedU;
+
+        // Vertical curve departs smoothly tangent to the Sacred Timeline (ease-in then accelerate)
+        const dyCurve = Math.pow(clampedU, branch.curvePower) * spanY;
+        const microOsc = Math.sin(clampedU * 6.5 - simTime * 2.4 + branch.wobblePhase) * 3.2 * clampedU;
+
+        return {
+          x: startX + dx + waveX,
+          y: centerY + branch.dir * (dyCurve + microOsc)
+        };
+      }
+
+      /* ===================================================================
+         RESET CHARGE SHOCKWAVE (DISSOLVES ALL ACTIVE BRANCHES)
+         =================================================================== */
+      function triggerResetCharge() {
+        const activeCount = branches.filter((b) => !b.pruning).length;
+
+        resetWaves.push({
+          progress: 0,
+          speed: 0.88,
+          originX: width * 0.5,
+          originY: height * 0.5,
+          maxRadius: Math.hypot(width, height) * 0.72
+        });
+
+        // Visual CRT violet-amber edge flash
+        document.body.classList.add('reset-flash');
+        setTimeout(() => document.body.classList.remove('reset-flash'), 650);
+
+        synth.playResetCharge();
+
+        if (activeCount > 0) {
+          addLog(
+            `CHARGE DE RESET DÉPLOYÉE — ÉLAGAGE DE ${activeCount} BRANCHE${activeCount > 1 ? 'S' : ''} EN COURS`,
+            'reset'
+          );
+        } else {
+          addLog(
+            'CHARGE DE RESET DÉPLOYÉE — IMPULSION DE CALIBRATION NOMINALE',
+            'reset'
+          );
+        }
+
+        // Schedule pruning as the shockwave reaches each branch
+        branches.forEach((b) => {
+          if (!b.pruning) {
+            b.pruning = true;
+            b.pruneRate = 1.45 + Math.random() * 0.55;
+            spawnBranchDissolveEmbers(b);
+          }
+        });
+
+        // Brief calm window before the next spontaneous variance appears
+        nextAutoSpawnAt = simTime + 4.8 + Math.random() * 2.8;
+      }
+
+      function spawnBranchDissolveEmbers(branch) {
+        const centerY = height * 0.5;
+        const spanY = height * (0.5 - REDLINE_MARGIN_RATIO);
+        const samples = branch.forcedNexus ? 28 : 16;
+
+        for (let i = 0; i < samples; i++) {
+          const u = (i / samples) * branch.progress;
+          const pt = evalBranchPoint(branch, u, centerY, spanY);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 18 + Math.random() * 68;
+          emberParticles.push({
+            x: pt.x,
+            y: pt.y,
+            vx: Math.cos(angle) * speed + 16,
+            vy: Math.sin(angle) * speed - branch.dir * 14,
+            size: 1.2 + Math.random() * 2.6,
+            life: 1,
+            decay: 0.7 + Math.random() * 0.75,
+            violet: Math.random() < 0.62
+          });
+        }
+      }
+
+      /* ===================================================================
+         SCREENSAVER MODE
+         =================================================================== */
+      function setScreensaverMode(enabled) {
+        if (screensaverActive === enabled) return;
+        screensaverActive = enabled;
+        document.body.classList.toggle('screensaver-mode', enabled);
+
+        if (hintTimeoutId) {
+          clearTimeout(hintTimeoutId);
+          hintTimeoutId = null;
+        }
+
+        if (enabled) {
+          screensaverHintEl.classList.add('is-visible');
+          hintTimeoutId = setTimeout(() => {
+            screensaverHintEl.classList.remove('is-visible');
+          }, 3400);
+          addLog('MODE ÉCRAN DE VEILLE ACTIVÉ — SURVEILLANCE PLEIN ÉCRAN', 'info');
+        } else {
+          screensaverHintEl.classList.remove('is-visible');
+          addLog('INTERFACE OPÉRATEUR RESTAURÉE', 'info');
+        }
+
+        // Resize canvas smoothly after layout switches
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      /* ===================================================================
+         CANVAS RESIZE HANDLING (DPR-AWARE & RESPONSIVE)
+         =================================================================== */
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(stageEl);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      /* ===================================================================
+         CANVAS RENDERING PASSES (60 FPS)
+         =================================================================== */
+      function drawCalibrationGrid(centerY, redlineTop, redlineBottom) {
+        // Subtle vertical epoch grid lines
+        const majorCols = 8;
+        const minorCols = 32;
+
+        ctx.save();
+        ctx.lineWidth = 1;
+
+        for (let i = 1; i < minorCols; i++) {
+          const x = (i / minorCols) * width;
+          const isMajor = i % 4 === 0;
+          ctx.strokeStyle = isMajor
+            ? 'rgba(255, 153, 0, 0.11)'
+            : 'rgba(255, 153, 0, 0.04)';
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+          ctx.stroke();
+        }
+
+        // Subtle horizontal calibration bands (50% variance markers)
+        const midTop = (centerY + redlineTop) * 0.5;
+        const midBottom = (centerY + redlineBottom) * 0.5;
+        ctx.strokeStyle = 'rgba(255, 153, 0, 0.065)';
+        ctx.setLineDash([4, 8]);
+        [midTop, midBottom].forEach((y) => {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Hazard zone subtle tint outside the redlines
+        const topHazardGrad = ctx.createLinearGradient(0, 0, 0, redlineTop);
+        topHazardGrad.addColorStop(0, 'rgba(255, 42, 0, 0.11)');
+        topHazardGrad.addColorStop(1, 'rgba(255, 42, 0, 0.02)');
+        ctx.fillStyle = topHazardGrad;
+        ctx.fillRect(0, 0, width, redlineTop);
+
+        const bottomHazardGrad = ctx.createLinearGradient(0, redlineBottom, 0, height);
+        bottomHazardGrad.addColorStop(0, 'rgba(255, 42, 0, 0.02)');
+        bottomHazardGrad.addColorStop(1, 'rgba(255, 42, 0, 0.11)');
+        ctx.fillStyle = bottomHazardGrad;
+        ctx.fillRect(0, redlineBottom, width, height - redlineBottom);
+
+        // Temporal epoch ticks along top edge
+        ctx.font = '11px "Share Tech Mono", monospace';
+        ctx.fillStyle = 'rgba(255, 153, 0, 0.44)';
+        ctx.textAlign = 'center';
+        const labels = ['-04.00', '-03.00', '-02.00', '-01.00', 'T-PRIME', '+01.00', '+02.00', '+03.00'];
+        for (let i = 1; i < majorCols; i++) {
+          const x = (i / majorCols) * width;
+          ctx.fillText(labels[i] || '', x, 16);
+          ctx.strokeStyle = 'rgba(255, 153, 0, 0.3)';
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, 6);
+          ctx.stroke();
+        }
+
+        // Left vertical scale labels
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(255, 153, 0, 0.38)';
+        ctx.fillText('+50%', 12, midTop - 4);
+        ctx.fillText('0.00', 12, centerY - 14);
+        ctx.fillText('-50%', 12, midBottom + 13);
+
+        ctx.restore();
+      }
+
+      function drawRedlines(redlineTop, redlineBottom, hasCritical) {
+        const pulse = hasCritical ? 0.55 + 0.45 * Math.sin(simTime * 12) : 0.78;
+
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 42, 0, ${0.72 + pulse * 0.28})`;
+        ctx.lineWidth = hasCritical ? 2 : 1.5;
+        ctx.shadowColor = '#FF2A00';
+        ctx.shadowBlur = hasCritical ? 14 : 7;
+        ctx.setLineDash([12, 7]);
+
+        // Top Redline
+        ctx.beginPath();
+        ctx.moveTo(0, redlineTop);
+        ctx.lineTo(width, redlineTop);
+        ctx.stroke();
+
+        // Bottom Redline
+        ctx.beginPath();
+        ctx.moveTo(0, redlineBottom);
+        ctx.lineTo(width, redlineBottom);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        // Labels for Redline Threshold
+        ctx.font = '12px "Share Tech Mono", monospace';
+        ctx.fillStyle = hasCritical
+          ? `rgba(255, 94, 58, ${0.75 + pulse * 0.25})`
+          : 'rgba(255, 42, 0, 0.85)';
+
+        ctx.textAlign = 'left';
+        ctx.fillText('▲ SEUIL DE LA LIGNE ROUGE — LIMITE CRITIQUE (+100%)', 14, redlineTop - 8);
+        ctx.fillText('▼ SEUIL DE LA LIGNE ROUGE — LIMITE CRITIQUE (-100%)', 14, redlineBottom + 17);
+
+        ctx.textAlign = 'right';
+        ctx.fillText('REDLINE THRESHOLD // PROHIBITED', width - 14, redlineTop - 8);
+        ctx.fillText('REDLINE THRESHOLD // PROHIBITED', width - 14, redlineBottom + 17);
+
+        ctx.restore();
+      }
+
+      function drawSacredTimeline(centerY) {
+        // Turbulence boost when many branches are active or a wave is firing
+        const activeEnergy = Math.min(1.6, branches.length * 0.22);
+        const stepX = Math.max(8, Math.floor(width / 140));
+
+        ctx.save();
+
+        // 1. Wide ambient golden phosphor aura along center axis
+        const auraGrad = ctx.createLinearGradient(0, centerY - 38, 0, centerY + 38);
+        auraGrad.addColorStop(0, 'rgba(255, 153, 0, 0)');
+        auraGrad.addColorStop(0.35, 'rgba(255, 153, 0, 0.08)');
+        auraGrad.addColorStop(0.5, 'rgba(255, 204, 51, 0.22)');
+        auraGrad.addColorStop(0.65, 'rgba(255, 153, 0, 0.08)');
+        auraGrad.addColorStop(1, 'rgba(255, 153, 0, 0)');
+        ctx.fillStyle = auraGrad;
+        ctx.fillRect(0, centerY - 38, width, 76);
+
+        // 2. Interwoven undulating energy filaments
+        for (let f = 0; f < timelineFilaments.length; f++) {
+          const fil = timelineFilaments[f];
+          ctx.beginPath();
+
+          for (let x = 0; x <= width + stepX; x += stepX) {
+            const ampBoost = 1 + activeEnergy * (fil.isCore ? 0.16 : 0.35);
+            const yWave =
+              Math.sin(x * fil.freq1 - simTime * fil.speed1 + fil.phase) * fil.amp * ampBoost +
+              Math.sin(x * fil.freq2 + simTime * fil.speed2 + fil.phase * 0.7) * (fil.amp * 0.42);
+            const y = centerY + yWave;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+
+          if (fil.isCore) {
+            ctx.strokeStyle = f === timelineFilaments.length - 1
+              ? `rgba(255, 245, 200, ${fil.alpha})`
+              : `rgba(255, 204, 51, ${fil.alpha})`;
+            ctx.shadowColor = '#FFCC33';
+            ctx.shadowBlur = 12;
+          } else {
+            ctx.strokeStyle = `rgba(255, 153, 0, ${fil.alpha})`;
+            ctx.shadowColor = '#FF9900';
+            ctx.shadowBlur = 8;
+          }
+
+          ctx.lineWidth = fil.width;
+          ctx.stroke();
+        }
+
+        // 3. Drifting chronon particles inside the stream
+        ctx.shadowBlur = 6;
+        for (let i = 0; i < chrononParticles.length; i++) {
+          const p = chrononParticles[i];
+          const px = p.xNorm * width;
+          const waveY = Math.sin(px * 0.009 - simTime * 1.6 + p.phase) * 5.5;
+          const py = centerY + p.yOffset + waveY;
+          const twinkle = 0.45 + 0.55 * Math.sin(simTime * 4.5 + p.phase);
+
+          ctx.fillStyle = p.bright
+            ? `rgba(255, 242, 184, ${0.85 * twinkle})`
+            : `rgba(255, 153, 0, ${0.7 * twinkle})`;
+          ctx.shadowColor = p.bright ? '#FFCC33' : '#FF9900';
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawOriginFlashes(centerY) {
+        ctx.save();
+        for (let i = 0; i < originFlashes.length; i++) {
+          const fl = originFlashes[i];
+          const x = fl.xNorm * width;
+          ctx.strokeStyle = fl.color;
+          ctx.globalAlpha = fl.alpha;
+          ctx.lineWidth = 2;
+          ctx.shadowColor = fl.color;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(x, centerY, fl.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBranches(centerY, redlineTop, redlineBottom) {
+        const spanY = centerY - redlineTop;
+        const segments = 32;
+
+        for (let bIdx = 0; bIdx < branches.length; bIdx++) {
+          const b = branches[bIdx];
+          const threat = b.progress; // 1.0 = exactly at Redline
+          const isWarning = threat >= 0.62 && threat < 0.78;
+          const isCritical = threat >= 0.78;
+          const isHovered = pointer.hoveredBranchId === b.id || simTime < b.highlightUntil;
+
+          // Determine phosphor color according to state
+          const blink = 0.5 + 0.5 * Math.sin(simTime * 16 + b.id);
+          let outerColor = '#FF9900';
+          let coreColor = '#FFCC33';
+          let glowColor = '#FF9900';
+
+          if (b.pruning) {
+            outerColor = '#C77DFF';
+            coreColor = '#FFE4A3';
+            glowColor = '#C77DFF';
+          } else if (isCritical) {
+            outerColor = blink > 0.35 ? '#FF2A00' : '#FF7744';
+            coreColor = blink > 0.35 ? '#FF9A7A' : '#FFCC33';
+            glowColor = '#FF2A00';
+          } else if (isWarning) {
+            outerColor = '#FF5E00';
+            coreColor = '#FFBB44';
+            glowColor = '#FF4D00';
+          }
+
+          // Sample points along branch spine
+          const pts = [];
+          for (let s = 0; s <= segments; s++) {
+            const u = (s / segments) * b.progress;
+            pts.push(evalBranchPoint(b, u, centerY, spanY));
+          }
+
+          const tip = pts[pts.length - 1];
+          b.tipX = tip.x;
+          b.tipY = tip.y;
+
+          ctx.save();
+
+          // Soft ambient branch glow pass
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+            else ctx.lineTo(pts[i].x, pts[i].y);
+          }
+          ctx.strokeStyle = outerColor;
+          ctx.globalAlpha = b.pruning ? 0.35 : (isCritical ? 0.45 + blink * 0.3 : 0.28);
+          ctx.lineWidth = (b.forcedNexus ? 9 : 6) + (isHovered ? 3 : 0);
+          ctx.lineCap = 'round';
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = isCritical ? 20 : 12;
+          ctx.stroke();
+
+          // Braided energetic companion strands (2 organic interwoven threads)
+          const strands = b.forcedNexus ? 3 : 2;
+          for (let st = 0; st < strands; st++) {
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+              const ratio = i / pts.length;
+              const taper = Math.sin(ratio * Math.PI);
+              const offset = Math.sin(ratio * 12 + simTime * 4.2 + st * 2.1 + b.wobblePhase)
+                * (b.forcedNexus ? 5.2 : 3.2) * taper;
+              const px = pts[i].x + offset;
+              const py = pts[i].y + offset * 0.45;
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.globalAlpha = b.pruning ? 0.65 : 0.78;
+            ctx.strokeStyle = outerColor;
+            ctx.lineWidth = b.forcedNexus ? 1.8 : 1.3;
+            ctx.stroke();
+          }
+
+          // Bright energetic core filament
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            if (i === 0) ctx.moveTo(pts[i].x, pts[i].y);
+            else ctx.lineTo(pts[i].x, pts[i].y);
+          }
+          ctx.globalAlpha = b.pruning ? 0.85 : 0.96;
+          ctx.strokeStyle = coreColor;
+          ctx.lineWidth = b.forcedNexus ? 2.4 : 1.6;
+          ctx.shadowColor = coreColor;
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+
+          // Draw organic sub-twigs once branch has grown past attachT
+          for (let t = 0; t < b.twigs.length; t++) {
+            const twig = b.twigs[t];
+            if (b.progress <= twig.attachT + 0.04) continue;
+            const twigGrow = Math.min(1, (b.progress - twig.attachT) / 0.34);
+            const anchor = evalBranchPoint(b, twig.attachT, centerY, spanY);
+            const twigLenX = twig.lengthRatio * b.horizontalSpan * width * twigGrow;
+            const twigLenY = twig.lengthRatio * spanY * 0.65 * twigGrow * b.dir;
+
+            ctx.beginPath();
+            ctx.moveTo(anchor.x, anchor.y);
+            const midX = anchor.x + twigLenX * 0.55;
+            const midY = anchor.y + twigLenY * 0.42 + twig.angleBias * 14 * twigGrow;
+            const endX = anchor.x + twigLenX;
+            const endY = anchor.y + twigLenY + Math.sin(simTime * 3 + twig.wobbleSeed) * 3;
+            ctx.quadraticCurveTo(midX, midY, endX, endY);
+
+            ctx.globalAlpha = b.pruning ? 0.45 : 0.72;
+            ctx.strokeStyle = outerColor;
+            ctx.lineWidth = 1.1;
+            ctx.shadowBlur = 6;
+            ctx.stroke();
+          }
+
+          // Energetic tip node
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = coreColor;
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = isCritical ? 18 : 10;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, b.forcedNexus ? 4.2 : 3.0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Critical pulsing targeting reticle & redline warning lock
+          if ((isCritical || isHovered) && !b.pruning) {
+            const reticleR = 11 + (isCritical ? Math.sin(simTime * 14) * 3 : 0);
+            ctx.strokeStyle = isCritical ? '#FF2A00' : '#FFCC33';
+            ctx.lineWidth = 1.3;
+            ctx.shadowColor = isCritical ? '#FF2A00' : '#FFCC33';
+            ctx.shadowBlur = 10;
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, reticleR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Redline projection indicator
+            if (isCritical) {
+              const targetRedY = b.dir === -1 ? redlineTop : redlineBottom;
+              ctx.save();
+              ctx.strokeStyle = `rgba(255, 42, 0, ${0.45 + blink * 0.5})`;
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.moveTo(tip.x, tip.y);
+              ctx.lineTo(tip.x, targetRedY);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Small warning diamond on the redline itself
+              ctx.fillStyle = '#FF2A00';
+              ctx.beginPath();
+              ctx.moveTo(tip.x, targetRedY - 5);
+              ctx.lineTo(tip.x + 5, targetRedY);
+              ctx.lineTo(tip.x, targetRedY + 5);
+              ctx.lineTo(tip.x - 5, targetRedY);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          // Compact sector label near tip once branch is clearly visible
+          if (b.progress > 0.24 && !b.pruning) {
+            const pct = Math.min(100, Math.round(b.progress * 100));
+            const labelText = isCritical
+              ? `S-${b.sector} · ${pct}% [NEXUS]`
+              : `S-${b.sector} · ${pct}%`;
+
+            ctx.font = '11px "Share Tech Mono", monospace';
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = isCritical ? '#FF2A00' : '#FF9900';
+            ctx.fillStyle = isCritical ? '#FF6B4A' : '#FFCC33';
+
+            const alignRight = tip.x > width - 165;
+            ctx.textAlign = alignRight ? 'right' : 'left';
+            const labelX = alignRight ? tip.x - 14 : tip.x + 14;
+            const labelY = tip.y + (b.dir === -1 ? -6 : 14);
+            ctx.fillText(labelText, labelX, labelY);
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function drawResetWaves(centerY) {
+        ctx.save();
+
+        for (let i = 0; i < resetWaves.length; i++) {
+          const w = resetWaves[i];
+          const p = w.progress;
+          const alpha = Math.max(0, 1 - p);
+
+          // 1. Expanding concentric violet + amber shockwave rings
+          const rOuter = p * w.maxRadius;
+          const rInner = Math.max(0, rOuter * 0.82);
+
+          ctx.strokeStyle = `rgba(199, 125, 255, ${alpha * 0.9})`;
+          ctx.lineWidth = 4.5 * (1 - p * 0.5);
+          ctx.shadowColor = '#C77DFF';
+          ctx.shadowBlur = 24;
+          ctx.beginPath();
+          ctx.arc(w.originX, w.originY, rOuter, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (rInner > 4) {
+            ctx.strokeStyle = `rgba(255, 204, 51, ${alpha * 0.78})`;
+            ctx.lineWidth = 2.4 * (1 - p * 0.4);
+            ctx.shadowColor = '#FF9900';
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(w.originX, w.originY, rInner, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // 2. Dual symmetrical temporal purge curtains sweeping left & right along timeline
+          const sweepRightX = width * (0.5 + p * 0.56);
+          const sweepLeftX = width * (0.5 - p * 0.56);
+          [sweepRightX, sweepLeftX].forEach((sx) => {
+            const grad = ctx.createLinearGradient(sx - 28, 0, sx + 28, 0);
+            grad.addColorStop(0, 'rgba(157, 78, 221, 0)');
+            grad.addColorStop(0.5, `rgba(199, 125, 255, ${alpha * 0.42})`);
+            grad.addColorStop(1, 'rgba(255, 153, 0, 0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(sx - 28, 0, 56, height);
+          });
+
+          // 3. Incandescent golden-violet core flash along Sacred Timeline
+          ctx.strokeStyle = `rgba(235, 190, 255, ${alpha * 0.85})`;
+          ctx.lineWidth = 3;
+          ctx.shadowColor = '#C77DFF';
+          ctx.shadowBlur = 22;
+          ctx.beginPath();
+          ctx.moveTo(0, centerY);
+          ctx.lineTo(width, centerY);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawEmberParticles() {
+        if (emberParticles.length === 0) return;
+        ctx.save();
+        for (let i = 0; i < emberParticles.length; i++) {
+          const e = emberParticles[i];
+          ctx.globalAlpha = Math.max(0, e.life);
+          ctx.fillStyle = e.violet ? '#D59BFF' : '#FFCC33';
+          ctx.shadowColor = e.violet ? '#9D4EDD' : '#FF9900';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawPointerCrosshair(centerY, redlineTop) {
+        if (!pointer.active || screensaverActive) return;
+
+        const spanY = centerY - redlineTop;
+        const deltaPct = Math.round(((centerY - pointer.y) / spanY) * 100);
+        const tCoord = (((pointer.x / width) - 0.5) * 8).toFixed(2);
+        const signT = Number(tCoord) >= 0 ? '+' : '';
+        const signD = deltaPct >= 0 ? '+' : '';
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 153, 0, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(pointer.x, 0);
+        ctx.lineTo(pointer.x, height);
+        ctx.moveTo(0, pointer.y);
+        ctx.lineTo(width, pointer.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Floating precision coordinate tag
+        const hudText = `T:${signT}${tCoord} · Δ:${signD}${deltaPct}%`;
+        ctx.font = '11px "Share Tech Mono", monospace';
+        const textW = ctx.measureText(hudText).width;
+        const boxW = textW + 14;
+        const boxH = 22;
+        const boxX = pointer.x + 14 + boxW > width ? pointer.x - boxW - 14 : pointer.x + 14;
+        const boxY = pointer.y - 28 < 8 ? pointer.y + 14 : pointer.y - 28;
+
+        ctx.fillStyle = 'rgba(10, 6, 2, 0.88)';
+        ctx.strokeStyle = 'rgba(255, 153, 0, 0.55)';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        ctx.fillStyle = '#FFCC33';
+        ctx.textAlign = 'left';
+        ctx.fillText(hudText, boxX + 7, boxY + 15);
+        ctx.restore();
+      }
+
+      /* ===================================================================
+         TELEMETRY & HEADER UI UPDATER
+         =================================================================== */
+      function updateSegmentedBar(cells, percent, mode) {
+        const lit = Math.round((Math.max(0, Math.min(100, percent)) / 100) * BAR_SEGMENTS);
+        for (let i = 0; i < BAR_SEGMENTS; i++) {
+          const cell = cells[i];
+          if (i < lit) {
+            if (mode === 'variance') {
+              cell.className = i >= 14 ? 'seg-cell on-red' : (i >= 9 ? 'seg-cell on-bright' : 'seg-cell on-amber');
+            } else {
+              cell.className = percent < 42 ? 'seg-cell on-red' : (i >= 14 ? 'seg-cell on-bright' : 'seg-cell on-amber');
+            }
+          } else {
+            cell.className = 'seg-cell';
+          }
+        }
+      }
+
+      function updateTelemetryUI(nowMs) {
+        // Real-time chronometer clock (HH:MM:SS.cc)
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const cs = String(Math.floor(now.getMilliseconds() / 10)).padStart(2, '0');
+        chronoClockEl.textContent = `${hh}:${mm}:${ss}.${cs}`;
+
+        // Throttle DOM gauge repaints to ~15Hz for crisp readability & zero layout thrash
+        if (nowMs - lastTelemetryPush < 66) return;
+        lastTelemetryPush = nowMs;
+
+        const activeBranches = branches.filter((b) => !b.pruning);
+        const criticalBranches = activeBranches.filter((b) => b.progress >= 0.78);
+        const breachedBranches = activeBranches.filter((b) => b.progress >= 0.99);
+        const isResetting = resetWaves.length > 0;
+
+        // Calculate realistic variance percentage
+        let rawVariance = 0.2 + Math.sin(simTime * 1.9) * 0.14;
+        for (let i = 0; i < activeBranches.length; i++) {
+          const p = activeBranches[i].progress;
+          const weight = activeBranches[i].forcedNexus ? 38 : 22;
+          rawVariance += Math.pow(p, 1.55) * weight;
+        }
+        if (breachedBranches.length > 0) {
+          rawVariance = Math.max(rawVariance, 82 + breachedBranches.length * 6.5);
+        }
+        rawVariance = Math.max(0.1, Math.min(100, rawVariance));
+        const rawStability = Math.max(0, Math.min(100, 100 - rawVariance * 0.96));
+
+        // Smooth interpolation
+        displayVariance += (rawVariance - displayVariance) * 0.16;
+        displayStability += (rawStability - displayStability) * 0.16;
+
+        // Branch count readout
+        metricBranchesEl.textContent = String(activeBranches.length).padStart(2, '0');
+        metricBranchesEl.classList.toggle('is-alert', criticalBranches.length > 0);
+
+        if (breachedBranches.length > 0) {
+          metricBranchesSubEl.textContent = `${breachedBranches.length} SEUIL FRANCHI`;
+        } else if (criticalBranches.length > 0) {
+          metricBranchesSubEl.textContent = `${criticalBranches.length} CRITIQUE${criticalBranches.length > 1 ? 'S' : ''}`;
+        } else if (activeBranches.length > 0) {
+          metricBranchesSubEl.textContent = 'SURVEILLANCE';
+        } else {
+          metricBranchesSubEl.textContent = 'NOMINAL';
+        }
+
+        // Variance & stability numeric readouts
+        metricVarianceEl.textContent = displayVariance.toFixed(1);
+        metricVarianceEl.classList.toggle('is-alert', displayVariance >= 62);
+
+        metricStabilityEl.textContent = displayStability.toFixed(1);
+        metricStabilityEl.classList.toggle('is-alert', displayStability < 45);
+
+        updateSegmentedBar(varianceSegs, displayVariance, 'variance');
+        updateSegmentedBar(stabilitySegs, displayStability, 'stability');
+
+        // Global header status & CRT critical edge pulse
+        const isCriticalState = criticalBranches.length > 0;
+        document.body.classList.toggle('nexus-critical', isCriticalState);
+
+        if (isResetting) {
+          globalStatusEl.textContent = '◈ CHARGE DE RESET';
+          globalStatusEl.className = 'status-value is-reset';
+        } else if (isCriticalState) {
+          globalStatusEl.textContent = '✖ ALERTE NEXUS';
+          globalStatusEl.className = 'status-value is-critical';
+        } else if (activeBranches.length > 0 && displayVariance > 16) {
+          globalStatusEl.textContent = '▲ VARIANCE';
+          globalStatusEl.className = 'status-value is-warning';
+        } else {
+          globalStatusEl.textContent = '● STABLE';
+          globalStatusEl.className = 'status-value is-stable';
+        }
+      }
+
+      /* ===================================================================
+         MAIN ANIMATION LOOP (60 FPS)
+         =================================================================== */
+      let lastFrameMs = performance.now();
+
+      function tick(nowMs) {
+        const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
+        lastFrameMs = nowMs;
+        simTime += dt;
+
+        // 1. Auto-spawn organic Nexus branches over time
+        const activeNonPruning = branches.filter((b) => !b.pruning).length;
+        if (simTime >= nextAutoSpawnAt && activeNonPruning < 5 && resetWaves.length === 0) {
+          createBranch(false);
+          nextAutoSpawnAt = simTime + 4.4 + Math.random() * 4.4;
+        }
+
+        // 2. Update ambient chronon particles
+        for (let i = 0; i < chrononParticles.length; i++) {
+          const p = chrononParticles[i];
+          p.xNorm += p.speed * dt;
+          if (p.xNorm > 1.02) {
+            p.xNorm = -0.02;
+            p.yOffset = (Math.random() - 0.5) * 18;
+          }
+        }
+
+        // 3. Update branches growth, alerts & pruning
+        let anyCritical = false;
+        for (let i = branches.length - 1; i >= 0; i--) {
+          const b = branches[i];
+          if (b.pruning) {
+            b.progress -= b.pruneRate * dt;
+            if (b.progress <= 0.01) {
+              branches.splice(i, 1);
+            }
+            continue;
+          }
+
+          if (b.progress < b.targetReach) {
+            // Accelerate slightly as it approaches critical Nexus instability
+            const accel = b.progress > 0.65 ? 1.25 : 1.0;
+            b.progress = Math.min(b.targetReach, b.progress + b.speed * accel * dt);
+          }
+
+          // Threshold log events
+          if (b.progress >= 0.65 && !b.warnedHigh) {
+            b.warnedHigh = true;
+            addLog(`DIVERGENCE ACCÉLÉRÉE - SECTEUR ${b.sector} (${Math.round(b.progress * 100)}%)`, 'warn');
+          }
+
+          if (b.progress >= 0.80 && !b.warnedCritical) {
+            b.warnedCritical = true;
+            addLog(`ALERTE NEXUS - SEUIL ROUGE APPROCHÉ - SECTEUR ${b.sector}`, 'critical');
+          }
+
+          if (b.progress >= 0.99 && !b.warnedBreach) {
+            b.warnedBreach = true;
+            addLog(`FRANCHISSEMENT LIGNE ROUGE - SECTEUR ${b.sector} — CHARGE DE RESET REQUISE`, 'critical');
+          }
+
+          if (b.progress >= 0.78) {
+            anyCritical = true;
+          }
+        }
+
+        if (anyCritical) {
+          synth.playCriticalBeep(nowMs);
+        }
+
+        // 4. Update origin flashes
+        for (let i = originFlashes.length - 1; i >= 0; i--) {
+          const fl = originFlashes[i];
+          fl.radius += 68 * dt;
+          fl.alpha = Math.max(0, 1 - fl.radius / fl.maxRadius);
+          if (fl.alpha <= 0.01) originFlashes.splice(i, 1);
+        }
+
+        // 5. Update Reset Charge shockwaves
+        for (let i = resetWaves.length - 1; i >= 0; i--) {
+          resetWaves[i].progress += resetWaves[i].speed * dt;
+          if (resetWaves[i].progress >= 1) {
+            resetWaves.splice(i, 1);
+            if (resetWaves.length === 0) {
+              addLog('ÉTERNEL FLUX TEMPOREL STABILISÉ — TOUTES VARIANCES ÉLAGUÉES', 'info');
+            }
+          }
+        }
+
+        // 6. Update dissolving ember particles
+        for (let i = emberParticles.length - 1; i >= 0; i--) {
+          const e = emberParticles[i];
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.vx *= 0.985;
+          e.vy *= 0.985;
+          e.life -= e.decay * dt;
+          if (e.life <= 0) emberParticles.splice(i, 1);
+        }
+
+        // 7. Render frame
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#0a0602';
+        ctx.fillRect(0, 0, width, height);
+
+        const centerY = height * 0.5;
+        const redlineTop = height * REDLINE_MARGIN_RATIO;
+        const redlineBottom = height * (1 - REDLINE_MARGIN_RATIO);
+
+        drawCalibrationGrid(centerY, redlineTop, redlineBottom);
+        drawRedlines(redlineTop, redlineBottom, anyCritical);
+        drawSacredTimeline(centerY);
+        drawOriginFlashes(centerY);
+        drawBranches(centerY, redlineTop, redlineBottom);
+        drawResetWaves(centerY);
+        drawEmberParticles();
+        drawPointerCrosshair(centerY, redlineTop);
+
+        // 8. Update HUD & Telemetry
+        updateTelemetryUI(nowMs);
+
+        requestAnimationFrame(tick);
+      }
+
+      /* ===================================================================
+         USER INTERACTION & KEYBOARD SHORTCUTS
+         =================================================================== */
+      btnAudio.addEventListener('click', () => {
+        const isOn = synth.toggle();
+        btnAudio.setAttribute('aria-pressed', String(isOn));
+        btnAudio.textContent = isOn ? '[ SON : ACTIF ]' : '[ SON : COUPÉ ]';
+        addLog(isOn ? 'SYNTHÉTISEUR AUDIO TVA ACTIVÉ' : 'SYNTHÉTISEUR AUDIO TVA COUPÉ', 'info');
+      });
+
+      btnNexus.addEventListener('click', () => {
+        createBranch(true);
+      });
+
+      btnReset.addEventListener('click', () => {
+        triggerResetCharge();
+      });
+
+      btnScreensaver.addEventListener('click', (e) => {
+        e.stopPropagation();
+        synth.playClick();
+        setScreensaverMode(true);
+      });
+
+      // Exit screensaver on click anywhere
+      document.addEventListener('click', () => {
+        if (screensaverActive) {
+          synth.playClick();
+          setScreensaverMode(false);
+        }
+      });
+
+      // Keyboard shortcuts (Escape exits screensaver; N / R / V trigger actions)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && screensaverActive) {
+          e.preventDefault();
+          synth.playClick();
+          setScreensaverMode(false);
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const key = e.key.toLowerCase();
+        if (key === 'n') {
+          createBranch(true);
+        } else if (key === 'r') {
+          triggerResetCharge();
+        } else if (key === 'v') {
+          synth.playClick();
+          setScreensaverMode(!screensaverActive);
+        }
+      });
+
+      // Interactive canvas hover & click branch inspection
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+
+        let closestId = null;
+        let closestDist = 30;
+        for (let i = 0; i < branches.length; i++) {
+          const b = branches[i];
+          if (b.pruning) continue;
+          const d = Math.hypot(pointer.x - b.tipX, pointer.y - b.tipY);
+          if (d < closestDist) {
+            closestDist = d;
+            closestId = b.id;
+          }
+        }
+        pointer.hoveredBranchId = closestId;
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        pointer.active = false;
+        pointer.hoveredBranchId = null;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        if (screensaverActive) return; // Handled by document click to restore UI
+        if (pointer.hoveredBranchId !== null) {
+          const branch = branches.find((b) => b.id === pointer.hoveredBranchId);
+          if (branch) {
+            e.stopPropagation();
+            branch.highlightUntil = simTime + 2.2;
+            synth.playClick();
+            addLog(
+              `ANALYSE SECTEUR ${branch.sector} — ÉPOQUE ${branch.epoch} (${branch.loc}) · ÉCART ${Math.round(branch.progress * 100)}%`,
+              branch.progress >= 0.78 ? 'critical' : 'warn'
+            );
+          }
+        }
+      });
+
+      /* ===================================================================
+         INITIALIZATION BOOT LOGS & START LOOP
+         =================================================================== */
+      addLog('INITIALISATION MONITEUR TVA-04 — SYSTÈME OPÉRATIONNEL', 'info');
+      addLog('SYNCHRONISATION ÉTERNEL FLUX TEMPOREL : 100.0% NOMINAL', 'info');
+      addLog('SURVEILLANCE DU SEUIL DE LA LIGNE ROUGE ACTIVÉE', 'info');
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
