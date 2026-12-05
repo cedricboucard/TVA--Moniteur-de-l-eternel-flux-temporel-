@@ -89,17 +89,13 @@ Puis ouvrez <http://localhost:3000>.
 ```
 .
 ├── index.html        # ⭐ L'application complète : interface, styles CRT, moteur Canvas, synthé audio
-├── src/
-│   ├── App.tsx       # Squelette React (généré par Google AI Studio, non utilisé)
-│   ├── main.tsx
-│   └── index.css
-├── vite.config.ts
+├── vite.config.ts    # Serveur de dev / build
+├── tsconfig.json
 ├── package.json
-├── metadata.json     # Métadonnées du projet AI Studio
-└── .env.example
+└── metadata.json     # Métadonnées du projet AI Studio
 ```
 
-> ℹ️ Le projet a été initialisé avec un modèle **Google AI Studio** (React + Tailwind + SDK Gemini). Le moniteur n'utilise pourtant **ni React ni l'API Gemini** : la clé `GEMINI_API_KEY` du fichier `.env.example` n'est **pas nécessaire** pour le faire tourner.
+> ℹ️ Aucun framework, aucune API externe : le moniteur est écrit en JavaScript vanilla et Vite ne sert qu'au serveur de développement et au build.
 
 ## 🛠️ Sous le capot
 

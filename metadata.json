@@ -2,5 +2,5 @@
   "name": "TVA — Moniteur de l'Éternel Flux Temporel",
   "description": "Moniteur rétro-futuriste années 70 de la Time Variance Authority simulant l'Éternel Flux Temporel, les événements Nexus et les charges de reset sur Canvas HTML5.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }
