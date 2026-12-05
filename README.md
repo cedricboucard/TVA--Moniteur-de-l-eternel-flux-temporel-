@@ -10,6 +10,7 @@ Observez l'Éternel Flux Temporel en temps réel, traquez les branches Nexus ava
 ![Web Audio API](https://img.shields.io/badge/Web%20Audio-API-FF9900)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![Aucune dépendance runtime](https://img.shields.io/badge/runtime-0%20d%C3%A9pendance-success)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 </div>
 
@@ -117,9 +118,14 @@ Puis ouvrez <http://localhost:3000>.
 | 🟪 Violet reset | `#C77DFF` | Ondes de charge de reset |
 | ⬛ Vide | `#0A0602` | Fond |
 
+## 📄 Licence
+
+Le code est distribué sous licence **MIT** : voir le fichier [LICENSE](LICENSE).
+Vous pouvez l'utiliser, le modifier et le redistribuer librement, à condition de conserver la mention de copyright.
+
 ## ⚖️ Avertissement
 
-Projet de fan, non officiel et sans but commercial. *Loki*, la Time Variance Authority et les éléments associés sont la propriété de Marvel Studios / Disney. Aucun élément graphique ou sonore original de la série n'est utilisé : tout est dessiné en Canvas et synthétisé en code.
+Projet de fan, non officiel et sans but commercial. La licence MIT couvre uniquement le code de ce dépôt. *Loki*, la Time Variance Authority et les éléments associés sont la propriété de Marvel Studios / Disney. Aucun élément graphique ou sonore original de la série n'est utilisé : tout est dessiné en Canvas et synthétisé en code.
 
 ## 👤 Auteur
 
