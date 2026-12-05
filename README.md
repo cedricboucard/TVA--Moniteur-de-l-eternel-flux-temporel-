@@ -12,6 +12,8 @@ Observez l'Éternel Flux Temporel en temps réel, traquez les branches Nexus ava
 ![Aucune dépendance runtime](https://img.shields.io/badge/runtime-0%20d%C3%A9pendance-success)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
+### [🚀 Lancer le moniteur en ligne](https://cedricboucard.github.io/TVA--Moniteur-de-l-eternel-flux-temporel-/)
+
 </div>
 
 ---
@@ -63,11 +65,14 @@ Masque l'interface pour ne laisser que le flux en plein écran, comme une borne 
 
 ## 🚀 Démarrage rapide
 
-### Option 1 : sans installation
+### Option 1 : en ligne
+Le moniteur est déployé sur GitHub Pages : **<https://cedricboucard.github.io/TVA--Moniteur-de-l-eternel-flux-temporel-/>**
+
+### Option 2 : sans installation
 Toute l'application tient dans **un seul fichier** : `index.html` (HTML + CSS + JavaScript vanilla).
 Ouvrez-le directement dans votre navigateur. C'est tout.
 
-### Option 2 : avec le serveur de développement Vite
+### Option 3 : avec le serveur de développement Vite
 
 **Prérequis :** [Node.js](https://nodejs.org/) 18+.
 
