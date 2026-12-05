@@ -17,7 +17,9 @@ Observez l'Éternel Flux Temporel en temps réel, traquez les branches Nexus ava
 
 ## 📺 Aperçu
 
-> 💡 *Ajoutez ici une capture d'écran ou un GIF : `![Aperçu du moniteur](docs/apercu.gif)`*
+![Le moniteur TVA en pleine alerte Nexus : trois branches franchissent la ligne rouge](docs/apercu.png)
+
+<p align="center"><em>Alerte Nexus : trois branches ont franchi la ligne rouge, une charge de reset s'impose.</em></p>
 
 Le moniteur reproduit un terminal CRT ambré : balayage, scanlines, vignettage, typographies *VT323* et *Share Tech Mono*. Au centre, l'**Éternel Flux Temporel** ondule, tissé de filaments d'énergie et de particules de chronons. Des branches divergentes en naissent spontanément, chacune rattachée à une époque et un lieu, et dérivent vers la **ligne rouge**. À vous d'intervenir avant l'événement Nexus.
 
